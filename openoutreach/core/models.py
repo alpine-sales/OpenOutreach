@@ -5,6 +5,8 @@ from django.contrib.auth.models import User
 from django.db import models
 from django.utils import timezone
 
+from openoutreach.core.fields import EncryptedCharField
+
 
 class SiteConfig(models.Model):
     """Singleton model for global site configuration (LLM keys, etc.)."""
@@ -20,18 +22,21 @@ class SiteConfig(models.Model):
         max_length=200, blank=True, default="",
         help_text="provider:model, e.g. anthropic:claude-sonnet-4-5-20250929",
     )
-    llm_api_key = models.CharField(max_length=500, blank=True, default="")
+    # max_length is generous headroom over the plaintext limit: Fernet
+    # ciphertext (base64, ~57 bytes fixed overhead + block padding) runs
+    # roughly 1.4x the plaintext length.
+    llm_api_key = EncryptedCharField(max_length=1000, blank=True, default="")
     # Only consulted for the openai_compatible provider (OpenRouter / Together / Ollama / vLLM).
     llm_api_base = models.CharField(max_length=500, blank=True, default="")
 
     # BetterContact email-finder key; blank disables enrichment (see emails/bettercontact.py).
-    bettercontact_api_key = models.CharField(max_length=500, blank=True, default="")
+    bettercontact_api_key = EncryptedCharField(max_length=1000, blank=True, default="")
 
     # Central contacts service (see openoutreach/contacts/). The token is earned
     # on the first contribution and persisted here — never in the repo; blank
     # means "not registered yet" (resolve misses until the first give-back mints
     # it). The URL is blank by default (falls back to DEFAULT_CONTACTS_API_URL).
-    contacts_api_token = models.CharField(max_length=500, blank=True, default="")
+    contacts_api_token = EncryptedCharField(max_length=1000, blank=True, default="")
     contacts_api_url = models.CharField(max_length=500, blank=True, default="")
 
     class Meta:

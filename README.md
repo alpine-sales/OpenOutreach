@@ -83,6 +83,8 @@ Once the container is running, open **http://localhost:6080/vnc.html** in your b
 
 > **`-e ENABLE_VNC=true` is required for the viewer.** The VNC stack (Xvfb + x11vnc + noVNC) is installed in the image but only started when `ENABLE_VNC=true`. Without it, nothing listens on 5900/6080, so the published ports accept then instantly drop the connection (`End of stream`).
 
+> **VNC always requires a password.** Set your own with `-e VNC_PASSWORD=yourpassword`, or omit it and read the auto-generated one from `docker logs <container-id>` (look for `[VNC] password: ...`). Since this guards a live, authenticated LinkedIn session, avoid exposing 5900/6080 beyond `127.0.0.1` on any shared or internet-facing host.
+
 For Docker Compose, build-from-source, and more options see the **[Docker Guide](./docs/docker.md)**.
 
 ---

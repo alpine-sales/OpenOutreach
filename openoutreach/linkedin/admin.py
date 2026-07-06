@@ -1,14 +1,16 @@
 # openoutreach/linkedin/admin.py
 from django.contrib import admin
 
+from openoutreach.core.admin_utils import MaskSecretFieldsMixin
 from openoutreach.linkedin.models import ActionLog, LinkedInProfile, SearchKeyword
 
 
 @admin.register(LinkedInProfile)
-class LinkedInProfileAdmin(admin.ModelAdmin):
+class LinkedInProfileAdmin(MaskSecretFieldsMixin, admin.ModelAdmin):
     list_display = ("user", "linkedin_username", "active", "legal_accepted")
     list_filter = ("active",)
     raw_id_fields = ("user", "self_lead")
+    mask_fields = ("linkedin_password",)
 
 
 @admin.register(SearchKeyword)

@@ -12,6 +12,8 @@ Watch the live browser (and clear any LinkedIn checkpoint) at **http://localhost
 
 > **`-e ENABLE_VNC=true` is required for the viewer.** The VNC stack (Xvfb + x11vnc + noVNC) is installed in the image but only started when `ENABLE_VNC=true`. Without it, `x11vnc` (5900) and the noVNC web server (6080) never start, so publishing the ports with `-p` leaves nothing listening. The compose setup (`local.yml`) sets this for you; plain `docker run` does not.
 
+> **VNC is always password-protected.** If you don't set `VNC_PASSWORD` yourself, a random one is generated on every container start and printed to the logs — run `docker logs <container-id>` and look for a line like `[VNC] password: ...`. Both the noVNC web viewer and the raw `localhost:5900` port require it. Set `-e VNC_PASSWORD=yourpassword` if you'd rather choose your own (e.g. to avoid re-checking logs after a restart). Because this is a real credential guarding a live, authenticated LinkedIn session, avoid publishing `5900`/`6080` to anything other than `127.0.0.1` on a shared or internet-facing host — prefer an SSH tunnel for remote access.
+
 The interactive onboarding will guide you through LinkedIn credentials, LLM API key, and campaign setup on first run. All data (CRM database, cookies, model blobs, embeddings) persists in the `openoutreach_db` Docker volume.
 
 ### Available Tags
@@ -24,7 +26,7 @@ The interactive onboarding will guide you through LinkedIn credentials, LLM API 
 
 ### Live Browser View (noVNC)
 
-The container ships a noVNC web viewer for watching the automation live — and for clearing a LinkedIn security checkpoint by hand when one appears. Open it in any browser (no password):
+The container ships a noVNC web viewer for watching the automation live — and for clearing a LinkedIn security checkpoint by hand when one appears. Open it in any browser and enter the VNC password (see above):
 
 ```
 http://localhost:6080/vnc.html

@@ -136,6 +136,32 @@ def _register(config: SiteConfig, session, record: dict, lead) -> None:
     logger.info("hub: registered — API token earned and stored")
 
 
+def suppress(public_identifier: str) -> None:
+    """Remove *public_identifier* from the store and block it from re-entry.
+
+    Best-effort, same as ``resolve``/``contribute``: a missing token or an
+    outage silently no-ops rather than blocking local erasure — the local
+    delete (see core/management/commands/delete_lead.py) is what actually
+    matters to the operator; the hub call is a courtesy attempt at the same
+    moment.
+    """
+    config = SiteConfig.load()
+    if not config.contacts_api_token:
+        return
+    try:
+        resp = requests.post(
+            _endpoint(config, "suppress"),
+            json={"public_identifier": public_identifier},
+            headers=_auth(config.contacts_api_token),
+            timeout=_TIMEOUT_S,
+        )
+        resp.raise_for_status()
+    except requests.RequestException as exc:
+        logger.info("hub: suppress unavailable for %s: %s", public_identifier, exc)
+        return
+    logger.info("hub: suppressed %s", public_identifier)
+
+
 def _send(config: SiteConfig, path: str, body: dict, lead, headers: dict | None = None) -> dict | None:
     """POST one record; log + swallow any transport failure. Returns the JSON
     body on success, else ``None``."""

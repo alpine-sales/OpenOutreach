@@ -11,9 +11,12 @@ Xvfb :99 -screen 0 1920x1080x24 &
 sleep 1
 export DISPLAY=:99
 
-# VNC remote access (only for open-source local use)
+# VNC remote access (only for open-source local use). Always password-protected —
+# set VNC_PASSWORD yourself, or one is generated and printed below on every start.
 if [ "${ENABLE_VNC:-false}" = "true" ]; then
-    x11vnc -display :99 -forever -shared -nopw &
+    VNC_PASSWORD="${VNC_PASSWORD:-$(python3 -c 'import secrets; print(secrets.token_hex(8))')}"
+    echo "[VNC] password: ${VNC_PASSWORD}"
+    x11vnc -display :99 -forever -shared -passwd "${VNC_PASSWORD}" &
     websockify --web /opt/noVNC 6080 localhost:5900 &
 fi
 

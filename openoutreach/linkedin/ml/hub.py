@@ -22,8 +22,16 @@ _cache_attempted = False
 
 _DEFAULT_REPO_ID = "eracle/campaign-kit"
 
+# Pinned to the "v2" branch's commit SHA rather than the mutable branch name
+# itself: the kit is unpickled with joblib (load_kit_model below), which can
+# execute arbitrary code, so the download must be content-addressed — a
+# compromised maintainer account or a force-pushed branch can't silently
+# swap in a malicious artifact. Re-pin deliberately when the kit is updated
+# (resolve the new commit via `HfApi().list_repo_refs(_DEFAULT_REPO_ID)`).
+_DEFAULT_REVISION = "0a2afd70d06e82a54ce118f9d7461be62aafbcbe"  # "v2" branch head
 
-def download_kit(revision: str = "v2") -> Optional[Path]:
+
+def download_kit(revision: str = _DEFAULT_REVISION) -> Optional[Path]:
     """Download campaign kit from HuggingFace Hub to a temp directory. Returns path or None."""
     try:
         import huggingface_hub

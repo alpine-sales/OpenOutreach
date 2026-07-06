@@ -186,3 +186,33 @@ class TestContribute:
         ) as post:
             service.contribute(_session(), lead, ["jane@acme.com"], service.ORIGIN_BETTERCONTACT)
         assert "embedding" not in post.call_args.kwargs["json"]
+
+
+# ── suppress ─────────────────────────────────────────────────────────
+
+
+@pytest.mark.django_db
+class TestSuppress:
+    def test_no_token_is_a_noop(self):
+        _config(token="")
+        with patch.object(service.requests, "post") as post:
+            service.suppress("jane-doe")
+        post.assert_not_called()
+
+    def test_posts_the_public_identifier(self):
+        _config(token="tok")
+        with patch.object(
+            service.requests, "post", return_value=_resp(200, {}),
+        ) as post:
+            service.suppress("jane-doe")
+        url, kwargs = post.call_args.args[0], post.call_args.kwargs
+        assert url.endswith("/api/suppress/")
+        assert kwargs["json"] == {"public_identifier": "jane-doe"}
+        assert kwargs["headers"] == {"Authorization": "Bearer tok"}
+
+    def test_outage_is_swallowed(self):
+        _config(token="tok")
+        with patch.object(
+            service.requests, "post", side_effect=requests.ConnectionError("boom"),
+        ):
+            service.suppress("jane-doe")  # must not raise

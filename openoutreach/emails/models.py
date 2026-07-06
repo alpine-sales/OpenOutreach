@@ -6,6 +6,7 @@ from django.db import models
 from django.utils import timezone
 
 from openoutreach.core.conf import DEFAULT_EMAIL_DAILY_LIMIT
+from openoutreach.core.fields import EncryptedCharField
 
 
 class MailboxManager(models.Manager):
@@ -39,7 +40,7 @@ class Mailbox(models.Model):
     host = models.CharField(max_length=255, default="smtp.gmail.com")
     port = models.PositiveIntegerField(default=587)
     username = models.CharField(max_length=320, unique=True)
-    password = models.CharField(max_length=255)
+    password = EncryptedCharField(max_length=400)
     from_address = models.EmailField(max_length=320)
     # Warm-safe sends/day for this box, set at email onboarding (mirrors the
     # LinkedIn connect_daily_limit). Enforced at send time, per box.

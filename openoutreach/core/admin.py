@@ -1,12 +1,14 @@
 # openoutreach/core/admin.py
 from django.contrib import admin
 
+from openoutreach.core.admin_utils import MaskSecretFieldsMixin
 from openoutreach.core.models import Campaign, SiteConfig, Task
 
 
 @admin.register(SiteConfig)
-class SiteConfigAdmin(admin.ModelAdmin):
+class SiteConfigAdmin(MaskSecretFieldsMixin, admin.ModelAdmin):
     list_display = ("__str__", "ai_model", "llm_api_base")
+    mask_fields = ("llm_api_key", "bettercontact_api_key", "contacts_api_token")
 
     def has_add_permission(self, request):
         return not SiteConfig.objects.exists()

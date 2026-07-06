@@ -8,6 +8,7 @@ from django.contrib.auth.models import User
 from django.db import models
 from django.utils import timezone
 
+from openoutreach.core.fields import EncryptedCharField, EncryptedJSONField
 from openoutreach.core.models import Campaign
 
 logger = logging.getLogger(__name__)
@@ -33,7 +34,7 @@ class LinkedInProfile(models.Model):
         related_name="+",
     )
     linkedin_username = models.CharField(max_length=200)
-    linkedin_password = models.CharField(max_length=200)
+    linkedin_password = EncryptedCharField(max_length=400)
     subscribe_newsletter = models.BooleanField(default=True)
     # Operator opt-in to give back to the central contacts store at all — the
     # whole contribution (emails and, when cached, the profile vector for the
@@ -50,7 +51,7 @@ class LinkedInProfile(models.Model):
     connect_daily_limit = models.PositiveIntegerField(default=20)
     follow_up_daily_limit = models.PositiveIntegerField(default=25)
     legal_accepted = models.BooleanField(default=False)
-    cookie_data = models.JSONField(null=True, blank=True)
+    cookie_data = EncryptedJSONField(null=True, blank=True)
     newsletter_processed = models.BooleanField(default=False)
 
     def __init__(self, *args, **kwargs):
